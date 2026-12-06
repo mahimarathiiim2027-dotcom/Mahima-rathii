@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WealthIQ AI – HNI Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: graphics-desk sober — the finding first, figures with their change, then the action.
+   IDEA: an equity research desk's model book: one data model, eight tabs, every number traceable.
+   PICTURE: each tab leads with its decisive chart; tables beneath carry evidence.
+   COLOUR and TYPE: oxford blue band, white panels, magenta for the result; Red Hat Display + Text.
+   LAYOUT: sticky title band with tabs and global filters, content max 1240px, stacks under 600px. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#070f26);--pan:light-dark(#fff,#0e1a3d);--ink:light-dark(#0b1f4b,#e8ecf7);--mut:light-dark(#5a6684,#9aa6c4);--ln:light-dark(#dfe4ef,#22305a);--band:#0b1f4b;--acc:#e0115f;--g:#1a8a5a;--a:#c98a00;--r:#d0312d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(22px,3vw,32px)}h2{font-size:24px}h3{font-size:17px}
+header{background:var(--band);color:#fff;padding:16px max(4vw,14px) 0;position:sticky;top:0;z-index:5}
+header p{margin:0 0 10px;color:#c5cfe8;font-size:13px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#c5cfe8;text-decoration:none;padding:10px 12px;border-radius:8px 8px 0 0;font-weight:600;font-size:14px}
+nav a.on{background:var(--bg);color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:12px max(4vw,14px);background:var(--pan);border-bottom:1px solid var(--ln)}
+label{font-size:12px;color:var(--mut);display:grid;gap:2px}
+select,input,button,textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--pan);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;min-height:40px}
+button{cursor:pointer;font-weight:600}button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:20px max(3vw,12px) 60px}
+section.pg{display:none}section.pg.on{display:block}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.g2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.card{background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:16px;margin-bottom:14px}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px}
+.k{background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:12px}
+.k b{display:block;font:700 clamp(20px,2.4vw,26px)/1.1 "Red Hat Display",sans-serif;white-space:nowrap}
+.k span{font-size:12px;color:var(--mut)}
+.lead{background:var(--band);color:#fff;border-radius:12px;padding:18px;margin-bottom:14px}
+.lead b{color:#ff8fb8}
+.fig{position:relative;height:300px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:12px}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.G{background:var(--g)}.A{background:var(--a)}.R{background:var(--r)}.N{background:#7a849c}
+.unv{border-bottom:1px dotted var(--a)}
+.note{font-size:12.5px;color:var(--mut)}
+details{border:1px solid var(--ln);border-radius:10px;padding:8px 12px;margin:6px 0;background:var(--pan)}
+summary{cursor:pointer;font-weight:600}
+.bars div{display:grid;grid-template-columns:110px 1fr 60px;gap:8px;align-items:center;margin:5px 0;font-size:13px}
+.bars i{display:block;height:14px;border-radius:4px;background:var(--acc)}
+textarea{width:100%;min-height:120px;font-family:ui-monospace,monospace;font-size:12.5px}
+@media(max-width:600px){table{font-size:12.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+<h1>WealthIQ AI – HNI Investment Intelligence Platform</h1>
+<p>IIM Ranchi · WAI Individual Project · Moderate-risk HNI · FY2022–FY2026 consolidated · Figures in ₹ crore unless stated</p>
+<nav id="nav"></nav>
+</header>
+<div class="bar">
+<label>Company<select id="fCo"></select></label>
+<label>Sector<select id="fSec"><option value="">All sectors</option><option>FMCG</option><option>IT</option><option>Pharma</option><option>Other</option></select></label>
+<label>Financial year<select id="fFy"></select></label>
+<label>Risk level<select id="fRisk"><option value="">All</option><option value="R">Red</option><option value="A">Amber</option><option value="G">Green</option></select></label>
+<button id="reset">Reset filters</button>
+</div>
+<main>
+<p class="note" id="loadnote">Loading charts…</p>
+
+<section class="pg" id="overview">
+<div class="lead" id="exec"></div>
+<div class="kpis" id="ovK"></div>
+<div class="g2">
+<div class="card"><h3>Recommended allocation (moderate)</h3><div class="fig"><canvas id="cAlloc"></canvas></div></div>
+<div class="card"><h3>Sector exposure</h3><div class="fig"><canvas id="cSector"></canvas></div></div>
+</div>
+<div class="card"><h3>Major risk alerts</h3><div id="ovAlerts"></div></div>
+</section>
+
+<section class="pg" id="health">
+<h2 id="hTitle"></h2>
+<div class="kpis" id="hK"></div>
+<div class="g2">
+<div class="card"><h3>Revenue, EBITDA and PAT (₹ cr)</h3><div class="fig"><canvas id="cPL"></canvas></div></div>
+<div class="card"><h3>Operating cash flow vs adjusted PAT (₹ cr)</h3><div class="fig"><canvas id="cCF"></canvas></div></div>
+</div>
+<div class="card"><h3>Full ratio history</h3><div class="scroll" id="hTab"></div><p class="note">Dotted underline = input not yet verified against the annual report. Adjusted PAT strips exceptional / discontinued items.</p></div>
+</section>
+
+<section class="pg" id="forensic">
+<h2>Forensic intelligence</h2>
+<div class="card"><h3>Score summary (latest year)</h3><div class="scroll" id="fSum"></div></div>
+<div class="card"><h3>Alert register</h3><p class="note">Filter with the company, sector and risk selectors above. A high-risk score is a reason to investigate, not proof of manipulation.</p><div id="fList"></div></div>
+</section>
+
+<section class="pg" id="valuation">
+<h2>Valuation intelligence</h2>
+<div class="card"><h3>Market prices (editable)</h3><p class="note">A static page can't fetch live prices. Defaults are approximate post-results reference prices and are <b>not verified</b>; enter the latest NSE close and every multiple, DCF and portfolio updates.</p><div class="scroll" id="pxTab"></div></div>
+<div class="g2">
+<div class="card"><h3>P/E vs sector median</h3><div class="fig"><canvas id="cPE"></canvas></div></div>
+<div class="card"><h3>DCF assumptions</h3>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
+<label>WACC %<input id="dW" type="number" step="0.5" value="11.5"></label>
+<label>Terminal growth %<input id="dT" type="number" step="0.5" value="5"></label>
+<label>FMCG FCF growth %<input id="dGF" type="number" step="0.5" value="9"></label>
+<label>IT FCF growth %<input id="dGI" type="number" step="0.5" value="7"></label>
+<label>Pharma FCF growth %<input id="dGP" type="number" step="0.5" value="9"></label>
+<label>Other-sector FCF growth %<input id="dGO" type="number" step="0.5" value="8"></label>
+<label>Label band ±%<input id="dB" type="number" step="1" value="15"></label>
+</div><p class="note">FCFE proxy = 3-yr average (CFO − capex), grown 5 years then Gordon terminal value, plus net cash. Upside beyond +band = Undervalued, below −band = Overvalued.</p></div>
+</div>
+<div class="card"><h3>Valuation table</h3><div class="scroll" id="vTab"></div></div>
+<div class="card"><h3 id="sensT">DCF sensitivity</h3><div class="scroll" id="sens"></div></div>
+</section>
+
+<section class="pg" id="wiqs">
+<h2>WealthIQ Investment Quality Score (WIQS)</h2>
+<div class="card"><h3>Weights (edit to test robustness)</h3><div class="grid" id="wIn" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"></div><p class="note" id="wSum"></p></div>
+<div class="card"><h3>Ranking</h3><div class="scroll" id="wTab"></div></div>
+<div class="g2">
+<div class="card"><h3>Compare two companies</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="cmpA"></select><select id="cmpB"></select></div><div class="fig"><canvas id="cRadar"></canvas></div></div>
+<div class="card"><h3>WIQS through time</h3><div class="fig"><canvas id="cWT"></canvas></div><p class="note">Historical WIQS re-scores each year on that year's fundamentals; valuation uses today's price, so the trend is a fundamentals trend.</p></div>
+</div>
+<div class="card"><h3>Strengths, weaknesses, warnings</h3><div id="wSW"></div></div>
+</section>
+
+<section class="pg" id="portfolio">
+<h2>HNI portfolio recommendation</h2>
+<div class="card" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
+<label>Investment capital (₹)<input id="cap" type="number" step="100000" value="5000000"></label>
+<label>Portfolio<select id="pSel"><option value="mod">Moderate (recommended)</option><option value="con">Conservative</option><option value="gro">Growth-oriented</option></select></label>
+</div>
+<div class="kpis" id="pK"></div>
+<div class="card"><h3>Holdings</h3><div class="scroll" id="pTab"></div></div>
+<div class="g2">
+<div class="card"><h3>All three portfolios side by side</h3><div class="fig"><canvas id="cP3"></canvas></div></div>
+<div class="card"><h3>1-year scenarios (illustrative, not guaranteed)</h3><div id="scen"></div></div>
+</div>
+<div class="card"><h3>Construction rules</h3><div id="pRules" class="note"></div></div>
+</section>
+
+<section class="pg" id="insights">
+<h2>AI insights and monitoring</h2>
+<p class="note">Every insight below is produced by a rule over the calculated values; the evidence column shows the numbers that fired it. Expand a row for the implication and action.</p>
+<div id="iList"></div>
+<div class="card"><h3>AI audit trail</h3><div class="scroll" id="audit"></div></div>
+</section>
+
+<section class="pg" id="data">
+<h2>Data and methodology</h2>
+<div class="kpis" id="dK"></div>
+<div class="card"><h3>Source register</h3><div class="scroll" id="srcTab"></div></div>
+<div class="card"><h3>Data-quality by company</h3><div class="scroll" id="dqTab"></div></div>
+<div class="card"><h3>Update the data (import)</h3>
+<p class="note">Paste CSV rows <code>company,fy,field,value,status</code> (status = verified or unverified). Companies: HUL, ITC, TCS, INFY, SUN, DRL. Fields: <span id="fieldList"></span>. Every page recalculates; nothing else needs rebuilding. For a new year, add FY27 rows for every field.</p>
+<textarea id="imp" placeholder="HUL,FY26,cfo,12650,verified"></textarea>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="pri" id="impBtn">Apply import</button><button id="expBtn">Copy full dataset + ratios as CSV</button><button id="expShow">Show CSV</button></div>
+<p class="note" id="impMsg"></p><textarea id="expOut" style="display:none"></textarea>
+</div>
+<div class="card"><h3>Calculation definitions</h3><div id="defs"></div></div>
+<div class="card"><h3>Model limitations</h3><ul id="lims"></ul></div>
+</section>
+
+<section class="pg" id="upload">
+<h2>Analyse any company – upload a Screener.in export</h2>
+<div class="card">
+<p>On screener.in, open the company page, choose <b>Consolidated</b>, click <b>Export to Excel</b>, then upload that file here. The page reads the "Data Sheet" tab (a CSV saved from that sheet also works) and adds the company to every tab: health, forensic, valuation, WIQS and insights.</p>
+<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
+<label>Screener file (.xlsx or .csv)<input id="upFile" type="file" accept=".xlsx,.xls,.csv"></label>
+<label>Sector for peer comparison<select id="upSec"><option>Other</option><option>FMCG</option><option>IT</option><option>Pharma</option></select></label>
+<label style="display:flex;gap:6px;align-items:center;flex-direction:row"><input id="upInc" type="checkbox" style="min-height:auto"> Allow uploaded companies in portfolios</label>
+</div>
+<p class="note" id="upMsg"></p>
+<div id="upPrev"></div>
+</div>
+<div class="card"><h3>Uploaded companies</h3><div id="upList"><p class="note">None yet.</p></div></div>
+<div class="card"><h3>How Screener rows are mapped</h3><div class="scroll" id="upMap"></div>
+<p class="note">Screener uses the latest 5 annual columns, all in ₹ crore. Some fields Screener doesn't give are <b>estimated</b> and shown as unverified. Screener doesn't separate out exceptional items, so check the annual report for one-offs. By default, uploaded companies sit outside the six-company investment universe and stay out of the portfolios unless you tick the box.</p></div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const FY=['FY22','FY23','FY24','FY25','FY26'];
+const F=['rev','cogs','oi','ebitda','da','fin','pat','exc','ta','eq','debt','ca','cl','inv','rec','pay','cash','ppe','cfo','capex','div'];
+const FN={rev:'Revenue from operations',cogs:'Cost of materials / cost of revenue',oi:'Other income',ebitda:'EBITDA',da:'Depreciation & amortisation',fin:'Finance costs',pat:'Reported PAT (owners)',exc:'Exceptional / discontinued items (post-tax)',ta:'Total assets',eq:'Equity',debt:'Borrowings',ca:'Current assets',cl:'Current liabilities',inv:'Inventories',rec:'Trade receivables (incl. unbilled for IT)',pay:'Trade payables',cash:'Cash + liquid investments',ppe:'Property, plant & equipment',cfo:'Cash flow from operations',capex:'Capital expenditure',div:'Dividends paid'};
+const D={
+HUL:{name:'Hindustan Unilever',sec:'FMCG',sh:235,px:2250,pxd:'30-Apr-2026 close (approx.)',d:{rev:[52446,60580,61896,61328,64468],cogs:[26700,33000,30500,29770,31665],oi:[279,512,909,980,1000],ebitda:[12850,14240,14662,14706,15054],da:[1091,1137,1216,1250,1300],fin:[106,114,334,400,380],pat:[8892,10143,10282,10671,15059],exc:[0,0,0,0,4157],ta:[69600,75800,80000,83000,78000],eq:[49100,50400,51600,53000,49000],debt:[0,0,0,0,0],ca:[17000,21000,24000,25000,22000],cl:[13500,15600,17000,18000,17500],inv:[4000,4250,4150,4100,3900],rec:[2240,2900,3000,3400,3600],pay:[9000,9900,10800,11200,11000],cash:[6500,8400,10800,11000,9500],ppe:[7100,7500,8500,9400,9000],cfo:[9050,9990,15470,11800,12500],capex:[1140,1300,1500,1500,1400],div:[7990,9165,9870,12455,9635]}},
+ITC:{name:'ITC',sec:'FMCG',sh:1251,px:410,pxd:'May-2026 (approx., verify)',d:{rev:[59101,69481,70881,81613,89913],cogs:[26600,30600,29800,37500,43000],oi:[2000,2100,2700,2700,2425],ebitda:[19800,24500,25800,26500,27900],da:[1730,1800,1820,1700,1750],fin:[43,40,50,45,50],pat:[15058,19192,20459,35052,21018],exc:[0,0,0,15016,-292],ta:[77000,84000,90000,88000,92000],eq:[62800,69100,74500,73500,76000],debt:[0,0,0,0,0],ca:[33000,37000,40000,42000,45000],cl:[12500,13500,14000,14500,15500],inv:[11000,11500,12000,12500,13500],rec:[2500,2600,3800,3900,4200],pay:[4500,4700,4800,5200,5600],cash:[24000,28000,30000,28000,29000],ppe:[26000,27000,28500,23000,24000],cfo:[15800,18900,17200,17700,19000],capex:[2500,2800,2900,2600,3000],div:[14170,19100,17200,17960,18150]}},
+TCS:{name:'Tata Consultancy Services',sec:'IT',sh:361.8,px:3100,pxd:'Apr-2026 (approx., verify)',d:{rev:[191754,225458,240893,255324,267021],cogs:[113000,135000,144000,152000,158000],oi:[4018,3449,4422,3962,3700],ebitda:[53057,59259,64296,67407,72438],da:[4604,5022,4985,5242,5600],fin:[784,779,778,796,850],pat:[38327,42147,45908,48553,49210],exc:[0,0,0,0,-3610],ta:[141514,143651,146449,158000,165000],eq:[89139,90424,90489,94756,100000],debt:[0,0,0,0,0],ca:[108000,108000,111000,120000,125000],cl:[46000,49000,52000,60000,63000],inv:[18,28,28,25,25],rec:[46000,50000,53000,59000,64000],pay:[8000,9500,10000,11500,12000],cash:[51900,46000,44000,50000,52000],ppe:[11000,12100,12000,13000,16000],cfo:[39949,41965,44338,48908,52500],capex:[3000,3100,2700,3600,7000],div:[15738,41800,26400,45600,39571]}},
+INFY:{name:'Infosys',sec:'IT',sh:415,px:1243,pxd:'23-Apr-2026 BSE close',d:{rev:[121641,146767,153670,162990,178650],cogs:[81998,101000,107400,113000,124000],oi:[2295,2701,4711,3600,3500],ebitda:[31491,34637,36342,39236,41254],da:[3476,4225,4678,4812,5000],fin:[200,284,470,416,400],pat:[22110,24095,26233,26713,29440],exc:[0,0,0,0,0],ta:[117885,125816,137814,148903,150000],eq:[75350,75795,88461,96203,92000],debt:[0,0,0,0,0],ca:[68000,72000,81000,90000,88000],cl:[35000,39000,39000,43000,45000],inv:[0,0,0,0,0],rec:[33000,40000,43000,46000,50000],pay:[4000,3900,3950,4200,4500],cash:[38000,34000,40000,48000,38000],ppe:[13600,13900,13500,13800,14200],cfo:[23885,22467,25210,35694,36000],capex:[2161,2579,2201,2237,2800],div:[13700,14700,15400,17800,19500]}},
+SUN:{name:'Sun Pharmaceutical',sec:'Pharma',sh:240,px:1750,pxd:'May-2026 (approx., verify)',d:{rev:[38655,43886,48497,52578,58462],cogs:[10100,10900,11600,11800,12900],oi:[900,600,1300,2000,1800],ebitda:[10300,11600,12900,15300,17731],da:[2144,2529,2557,2600,2800],fin:[100,230,250,300,300],pat:[3273,8474,9576,10929,11479],exc:[-4500,0,0,0,0],ta:[70000,80000,83000,90000,99000],eq:[50700,59700,64400,73500,82000],debt:[2000,4800,3300,1000,900],ca:[40000,43000,49000,55000,61000],cl:[16000,21000,18000,17000,19000],inv:[9000,10000,10600,11000,12000],rec:[9000,10400,11000,11700,13000],pay:[6000,6500,7000,7500,8000],cash:[13000,12000,18000,26000,30000],ppe:[10000,10500,11000,11500,12000],cfo:[6000,4700,12100,11000,12500],capex:[1000,1000,1300,1000,1200],div:[2400,2760,3240,3840,3840]}},
+DRL:{name:"Dr. Reddy's Laboratories",sec:'Pharma',sh:83.4,px:1255,pxd:'13-May-2026 intraday',d:{rev:[21439,24588,27916,32554,33593],cogs:[10055,10654,11556,13511,15867],oi:[300,400,700,900,800],ebitda:[4870,6600,8280,9213,7660],da:[1160,1250,1290,1600,1900],fin:[100,150,120,250,300],pat:[2357,4507,5568,5654,4285],exc:[0,0,0,0,0],ta:[27500,30500,35000,45000,48000],eq:[17000,21500,26000,30800,34000],debt:[2300,1000,1000,4800,3800],ca:[18000,20000,24000,27000,29000],cl:[9000,7500,9500,14000,13500],inv:[5000,4900,5700,7600,8000],rec:[6500,7600,8000,10400,10500],pay:[2500,2700,3100,3900,4000],cash:[4800,6800,8000,6800,8500],ppe:[6000,6300,7300,8800,9500],cfo:[2800,6700,3800,4600,6500],capex:[1300,1350,2200,2500,2300],div:[500,500,670,670,667]}}
+};
+const CO=Object.keys(D);
+// verified inputs: key "CO|FYxx|field" -> source id
+const VER={};
+const vset=(c,y,fs,s)=>fs.forEach(f=>VER[c+'|'+y+'|'+f]=s);
+vset('HUL','FY26',['rev','pat','ebitda','exc'],'S1');vset('HUL','FY25',['rev','pat','ebitda','cogs'],'S1');vset('HUL','FY26',['cogs'],'S1');
+vset('ITC','FY26',['rev','pat','exc'],'S2');vset('ITC','FY25',['rev'],'S2');
+vset('TCS','FY26',['rev','pat','cfo'],'S3');vset('TCS','FY25',['rev','pat'],'S3');
+['FY22','FY23','FY24','FY25','FY26'].forEach(y=>vset('INFY',y,['pat'],'S4'));vset('INFY','FY26',['rev'],'S4');
+vset('SUN','FY26',['rev','pat','ebitda'],'S5');vset('SUN','FY25',['rev','pat'],'S5');
+['FY22','FY23','FY24','FY25','FY26'].forEach(y=>vset('DRL',y,['pat','cogs'],'S6'));vset('DRL','FY26',['rev','ebitda'],'S6');vset('DRL','FY25',['rev','ebitda'],'S6');
+const SRC=[
+['S1','HUL Q4/FY26 results – Outlook Business, Ventura, broker result update (consolidated)','https://www.outlookbusiness.com/corporate/hul-q4fy26-profit-rises-21-revenue-up-8-yoy','FY26 PAT ₹15,059 cr incl. Nutritionalab/discontinued gains; FY26 net revenue ₹64,468 cr; EBITDA ₹15,054 cr'],
+['S2','ITC Q4/FY26 results – Trendlyne / Kotak Neo / ITC media statement','https://trendlyne.com/posts/5650610/q4fy26-fy26-result-announced-for-itc-ltd','FY26 revenue ₹89,913 cr; PAT (continuing) ₹21,018 cr; exceptional charge ₹292 cr; unmodified audit opinion'],
+['S3','TCS FY26 press release / Deccan Herald / IIFL','https://www.deccanherald.com/business/companies/tcs-q4-net-profit-jumps-1222-to-rs-13718-crore-3961962','FY26 revenue ₹2,67,021 cr; reported PAT ₹49,210 cr (adjusted ₹52,820 cr); CFO 106.7% of PAT'],
+['S4','Infosys Annual Report 2025-26 business highlights','https://www.infosys.com/investors/reports-filings/annual-report/annual/documents/2025-26/business-highlights.pdf','5-year net profit series; FY26 revenue ₹1,78,650 cr'],
+['S5','Sun Pharma FY26 results – Indian Pharma Post / Medical Dialogues','https://www.indianpharmapost.com/news/sun-pharma-reports-fy26-revenue-of-rs-58220-crore-net-profit-at-rs-11479-crore-20314','FY26 revenue from ops ₹58,462 cr; PAT ₹11,479 cr; EBITDA ₹17,731 cr'],
+['S6',"Dr. Reddy's FY26 results – Free Press Journal; StockAnalysis (IFRS history)",'https://www.freepressjournal.in/business/dr-reddys-laboratories-q4-profit-slumps-86-to-220-crore-as-lenalidomide-adjustment-impairments-weigh-on-margins','FY26 revenue ₹33,593 cr; PAT ₹4,285 cr; EBITDA ₹7,660 cr; 5-yr net income & cost of revenue'],
+['S7','Other inputs (balance sheet, cash-flow detail, FY22–FY24 P&L lines)','—','Recalled from model knowledge of annual reports. NOT VERIFIED – replace via Import with annual-report figures before submission'],
+['S8','Market prices','—','Approximate reference prices near FY26 results dates; editable on Valuation tab. Not live.']];
+const QUAL={
+HUL:[['Exceptional items','A','FY26 PAT includes ~₹4,157 cr of divestment / discontinued-operation gains (Nutritionalab stake, ice-cream demerger); core PAT growth was low single digit.','S1'],['Auditor opinion','N','Check FY26 independent auditor report for emphasis-of-matter.','—'],['Related-party transactions','A','Royalty and central-services fees to Unilever plc are material; monitor rate changes.','To verify'],['Contingent liabilities','N','Review tax demands note in AR.','—']],
+ITC:[['Exceptional items','A','FY25 PAT inflated by ~₹15,000 cr one-time gain on ITC Hotels demerger; FY26 exceptional charge ₹292 cr.','S2'],['Auditor opinion','G','Unmodified opinions on FY26 standalone and consolidated results.','S2'],['Regulatory','A','Cigarette taxation (GST compensation cess transition / NCCD) is the key earnings risk.','To verify'],['Contingent liabilities','N','Review excise/VAT disputes note.','—']],
+TCS:[['Exceptional items','A','FY26 reported PAT ₹49,210 cr vs adjusted ₹52,820 cr — one-off charges (labour-code / restructuring).','S3'],['Auditor opinion','G','Unmodified audit opinion on FY26 results.','S3'],['Capitalisation','A','FY26 capex roughly doubled on AI data-centre build-out; watch capitalisation policy and returns.','S3'],['Contingent liabilities','N','Review US trade-secret litigation (Epic/CSC) provisions.','—']],
+INFY:[['Exceptional items','G','No material exceptional item in FY26 consolidated PAT.','S4'],['Capital allocation','G','Large FY26 buyback reduces equity and cash; not a quality issue.','To verify'],['Contingent liabilities','N','Review GST/tax demand disclosures.','—'],['Auditor opinion','N','Check FY26 audit report.','—']],
+SUN:[['Exceptional items','A','FY22 exceptional charge (~₹4,500 cr, Taro US price-fixing settlements) depressed reported PAT.','S7'],['Regulatory','A','US FDA status of Halol / Mohali plants affects US generics supply.','To verify'],['Contingent liabilities','N','Review litigation note in AR.','—'],['Auditor opinion','N','Check FY26 audit report.','—']],
+DRL:[['Exceptional items','R','Q4 FY26 PAT fell 86% on lenalidomide shelf-stock adjustment and impairment charges; full-year PAT down 24%.','S6'],['Margin deterioration','R','FY26 gross margin down ~570 bps; EBITDA ₹7,660 cr vs ₹9,213 cr in FY25.','S6'],['Receivables','A','Receivables rose sharply with the NRT acquisition in FY25.','S7'],['Auditor opinion','N','Check FY26 audit report.','—']]};
+let PX={};CO.forEach(c=>PX[c]=D[c].px);
+const W0={fs:20,pr:15,eq:20,fr:15,gr:10,va:10,re:10};let W={...W0};
+const WN={fs:'Financial strength',pr:'Profitability',eq:'Earnings quality & cash conversion',fr:'Forensic risk',gr:'Growth sustainability',va:'Valuation attractiveness',re:'Financial resilience'};
+const $=id=>document.getElementById(id);
+const avg=a=>{a=a.filter(x=>x!=null&&isFinite(x));return a.length?a.reduce((s,x)=>s+x,0)/a.length:null};
+const med=a=>{a=a.filter(x=>x!=null&&isFinite(x)).sort((x,y)=>x-y);if(!a.length)return null;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const sd=a=>{const m=avg(a);return Math.sqrt(avg(a.map(x=>(x-m)**2)))};
+const sc=(x,lo,hi)=>x==null||!isFinite(x)?50:Math.max(0,Math.min(100,(x-lo)/(hi-lo)*100));
+const cr=x=>x==null||!isFinite(x)?'N/A':'₹'+Math.round(x).toLocaleString('en-IN');
+const rs=x=>x==null||!isFinite(x)?'N/A':'₹'+Math.round(x).toLocaleString('en-IN');
+const pc=(x,d=1)=>x==null||!isFinite(x)?'N/A':(x*100).toFixed(d)+'%';
+const nx=(x,d=2)=>x==null||!isFinite(x)?'N/A':x.toFixed(d)+'×';
+const pill=l=>`<span class="pill ${l}">${{G:'Green',A:'Amber',R:'Red',N:'Review'}[l]}</span>`;
+const isV=(c,i,f)=>!!VER[c+'|'+FY[i]+'|'+f];
+const NY=()=>FY.length;
+
+function yr(c,i){const d=D[c].d,g=f=>d[f][i],p=f=>i>0?d[f][i-1]:null;
+ const rev=g('rev'),ebitda=g('ebitda'),ebit=ebitda-g('da'),adj=g('pat')-g('exc'),cogs=g('cogs');
+ const avgEq=i>0?(g('eq')+p('eq'))/2:g('eq'),fcf=g('cfo')-g('capex');
+ const padj=i>0?p('pat')-p('exc'):null;
+ const o={i,rev,ebitda,ebit,pat:g('pat'),adj,cogs,cfo:g('cfo'),capex:g('capex'),fcf,div:g('div'),debt:g('debt'),cash:g('cash'),eq:g('eq'),ta:g('ta'),
+  gr:i>0?rev/p('rev')-1:null,patGr:i>0?adj/padj-1:null,ebitdaGr:i>0?ebitda/p('ebitda')-1:null,
+  em:ebitda/rev,ebm:ebit/rev,npm:g('pat')/rev,anpm:adj/rev,gm:1-cogs/rev,roe:adj/avgEq,roce:ebit/(g('eq')+g('debt')),roa:adj/g('ta'),
+  cr:g('ca')/g('cl'),qr:(g('ca')-g('inv'))/g('cl'),wc:g('ca')-g('cl'),de:g('debt')/g('eq'),nd:g('debt')-g('cash'),
+  icr:g('fin')>0?ebit/g('fin'):null,invT:g('inv')>0?cogs/g('inv'):null,recT:rev/g('rec'),payT:cogs/g('pay'),at:rev/g('ta'),
+  dso:g('rec')/rev*365,dio:g('inv')/cogs*365,dpo:g('pay')/cogs*365,
+  cfoPat:g('cfo')/adj,capInt:g('capex')/rev,divCov:fcf/g('div'),accr:(adj-g('cfo'))/g('ta'),
+  recG:i>0?g('rec')/p('rec')-1:null,invG:i>0&&p('inv')>0?g('inv')/p('inv')-1:null,debtG:i>0&&p('debt')>0?g('debt')/p('debt')-1:null,
+  excShare:Math.abs(g('exc'))/Math.max(1,Math.abs(g('pat')))};
+ o.ndE=o.nd/ebitda;o.dE=g('debt')/ebitda;o.ccc=o.dso+o.dio-o.dpo;
+ if(i>0){const pp=f=>p(f);
+  const DSRI=(g('rec')/rev)/(pp('rec')/pp('rev')),GMI=(1-pp('cogs')/pp('rev'))/(1-cogs/rev),
+  AQI=(1-(g('ca')+g('ppe'))/g('ta'))/(1-(pp('ca')+pp('ppe'))/pp('ta')),SGI=rev/pp('rev'),
+  DEPI=(pp('da')/(pp('da')+pp('ppe')))/(g('da')/(g('da')+g('ppe'))),SGAI=1,
+  LVGI=((g('cl')+g('debt'))/g('ta'))/((pp('cl')+pp('debt'))/pp('ta')),TATA=(adj-g('cfo'))/g('ta');
+  o.ben={DSRI,GMI,AQI,SGI,DEPI,SGAI,LVGI,TATA,M:-4.84+.92*DSRI+.528*GMI+.404*AQI+.892*SGI+.115*DEPI-.172*SGAI+4.679*TATA-.327*LVGI};
+  const roa0=padj/pp('ta'),cr0=pp('ca')/pp('cl'),lev0=pp('debt')/pp('ta'),at0=pp('rev')/pp('ta'),gm0=1-pp('cogs')/pp('rev');
+  const t=[['ROA > 0',o.roa>0],['CFO > 0',g('cfo')>0],['ROA improved',o.roa>roa0],['CFO > net income',g('cfo')>adj],['Leverage not up',g('debt')/g('ta')<=lev0+1e-9],['Current ratio up',o.cr>cr0],['No dilution (assumed: share count constant)',true],['Gross margin up',o.gm>gm0],['Asset turnover up',o.at>at0]];
+  o.pio={F:t.filter(x=>x[1]).length,t};}
+ const X1=(g('ca')-g('cl'))/g('ta'),X2=g('eq')/g('ta'),X3=ebit/g('ta'),X4=g('eq')/(g('ta')-g('eq'));
+ o.z={X1,X2,X3,X4,Z:3.25+6.56*X1+3.26*X2+6.72*X3+1.05*X4};o.z.zone=o.z.Z>5.85?'Safe':o.z.Z>4.15?'Grey':'Distress';
+ return o}
+
+let C={};
+function cagr(a,b,n){return a>0&&b>0?(b/a)**(1/n)-1:null}
+function dcf(c,w,tg,g){const y=C[c].y,L=y[y.length-1];const f0=avg(y.slice(-3).map(x=>x.fcf));let pv=0,f=f0;
+ for(let t=1;t<=5;t++){f*=1+g;pv+=f/(1+w)**t}const tv=f*(1+tg)/(w-tg)/(1+w)**5;return (pv+tv+L.cash-L.debt)/D[c].sh}
+function gS(sec){return +$({FMCG:'dGF',IT:'dGI',Pharma:'dGP',Other:'dGO'}[sec]||'dGO').value/100}
+
+function compute(){C={};
+ CO.forEach(c=>{const y=FY.map((_,i)=>yr(c,i));C[c]={y,L:y[y.length-1]}});
+ const w=+$('dW').value/100,tg=+$('dT').value/100,band=+$('dB').value/100;
+ CO.forEach(c=>{const L=C[c].L,sh=D[c].sh,px=PX[c],mc=px*sh,ev=mc+L.debt-L.cash;
+  const iv=dcf(c,w,tg,gS(D[c].sec)),up=iv/px-1;
+  C[c].v={px,mc,ev,pe:mc/L.adj,pb:mc/L.eq,evE:ev/L.ebitda,evEbit:ev/L.ebit,dy:L.div/mc,fy:L.fcf/mc,iv,up,
+   label:up>band?'Undervalued':up<-band?'Overvalued':'Fairly valued'}});
+ const secs=[...new Set(CO.map(c=>D[c].sec))],SM={};
+ secs.forEach(s=>{const cs=CO.filter(c=>D[c].sec===s);SM[s]={pe:med(cs.map(c=>C[c].v.pe)),em:med(cs.map(c=>C[c].L.em)),evE:med(cs.map(c=>C[c].v.evE))}});
+ CO.forEach(c=>{C[c].sm=SM[D[c].sec];C[c].v.peRel=C[c].v.pe/SM[D[c].sec].pe;
+  C[c].hist=C[c].y.map((o,i)=>wiqsAt(c,i))});
+ CO.forEach(c=>C[c].fx=forensic(c));
+ CO.forEach(c=>{C[c].w=wiqsAt(c,NY()-1,true)});
+ CO.forEach(c=>{let n=0,v=0;F.forEach(f=>FY.forEach((_,i)=>{n++;if(isV(c,i,f))v++}));C[c].conf=v/n});
+}
+function wiqsAt(c,i,full){const y=C[c].y.slice(0,i+1),o=y[i],sec=D[c].sec;
+ const secEm=med(CO.filter(k=>D[k].sec===sec).map(k=>C[k].y[i].em));
+ const comp={};
+ comp.fs=avg([sc(o.cr,1,2.5),sc(o.de,1,0),o.icr==null?100:sc(o.icr,3,30),sc(-o.ndE,-1,1)]);
+ comp.pr=avg([sc(o.roe,.08,.35),sc(o.roce,.10,.45),sc(o.em/secEm,.7,1.2)]);
+ comp.eq=avg([sc(avg(y.map(x=>x.cfoPat)),.6,1.1),sc(avg(y.map(x=>x.accr)),.08,-.04),sc(avg(y.map(x=>x.fcf/x.adj)),.4,1)]);
+ let fr=100;const red=[];
+ if(o.ben&&o.ben.M>-1.78){fr-=35;red.push('Beneish M '+o.ben.M.toFixed(2)+' > −1.78')}
+ if(o.z.zone==='Distress'){fr-=30;red.push('Altman Z″ distress')}else if(o.z.zone==='Grey')fr-=10;
+ if(o.pio&&o.pio.F<=3){fr-=30;red.push('Piotroski F '+o.pio.F)}else if(o.pio&&o.pio.F<=5)fr-=10;
+ if(o.recG!=null&&o.recG-o.gr>.10)fr-=15;
+ if(o.excShare>.15)fr-=10;
+ if(o.cfoPat<.7)fr-=15;
+ if(full)(QUAL[c]||[]).forEach(q=>{if(q[1]==='R'){fr-=20;red.push(q[0])}});
+ comp.fr=Math.max(0,fr);
+ const n=i;comp.gr=n>0?avg([sc(cagr(C[c].y[0].rev,o.rev,n),0,.15),sc(cagr(C[c].y[0].adj,o.adj,n),0,.15)]):50;
+ const v=C[c].v;comp.va=v?avg([sc(v.up,-.4,.4),sc(v.peRel,1.3,.7)]):50;
+ const ems=y.map(x=>x.em),pg=y.slice(1).map(x=>x.patGr);
+ comp.re=avg([sc(Math.min(...ems)/avg(ems),.7,1),sc(o.cash/o.ta,0,.35),pg.length?sc(pg.filter(x=>x>0).length/pg.length,.25,1):50]);
+ const ws=Object.values(W).reduce((s,x)=>s+x,0)||1;
+ let tot=Object.keys(W).reduce((s,k)=>s+comp[k]*W[k],0)/ws;
+ const capped=red.length>0&&tot>60;if(capped)tot=60;
+ const cat=tot>=75?'High-quality core':tot>=60?'Quality – accumulate':tot>=45?'Watchlist':'Avoid';
+ return {comp,tot,red,capped,cat}}
+
+function forensic(c){const out=[],L=C[c].L,P=C[c].y[NY()-2],y=FY[NY()-1];
+ const add=(test,formula,inputs,result,interp,level,limit,action)=>out.push({c,test,formula,inputs,result,interp,level,limit,action});
+ const b=L.ben;add('Beneish M-Score (8-var, SGAI=1)','−4.84+0.92DSRI+0.528GMI+0.404AQI+0.892SGI+0.115DEPI−0.172SGAI+4.679TATA−0.327LVGI',
+  `DSRI ${b.DSRI.toFixed(2)}, GMI ${b.GMI.toFixed(2)}, AQI ${b.AQI.toFixed(2)}, SGI ${b.SGI.toFixed(2)}, DEPI ${b.DEPI.toFixed(2)}, LVGI ${b.LVGI.toFixed(2)}, TATA ${b.TATA.toFixed(3)}`,
+  b.M.toFixed(2),b.M>-1.78?'Above −1.78: pattern resembles historical manipulators; investigate drivers.':b.M>-2.22?'Between −2.22 and −1.78: grey zone.':'Below −2.22: low manipulation likelihood.',
+  b.M>-1.78?'R':b.M>-2.22?'A':'G','SGA not separately captured (SGAI fixed at 1); built for US manufacturers; acquisitions distort AQI/DSRI.','Read revenue recognition and receivables notes; compare with peers.');
+ const z=L.z;add('Altman Z″ (emerging-market variant)','3.25+6.56X1+3.26X2+6.72X3+1.05X4',`X1 WC/TA ${z.X1.toFixed(2)}, X2 equity/TA (retained-earnings proxy) ${z.X2.toFixed(2)}, X3 EBIT/TA ${z.X3.toFixed(2)}, X4 BV equity/TL ${z.X4.toFixed(2)}`,
+  z.Z.toFixed(2),z.zone+' zone (safe > 5.85, distress < 4.15).',z.zone==='Safe'?'G':z.zone==='Grey'?'A':'R','Uses total equity as retained-earnings proxy; less meaningful for asset-light, cash-rich IT firms.','No action if safe; review liquidity if grey.');
+ const p=L.pio;add('Piotroski F-Score',`9 binary tests, ${y} vs prior year`,p.t.map(t=>(t[1]?'✓ ':'✗ ')+t[0]).join('; '),p.F+'/9',p.F>=7?'Strong and improving fundamentals.':p.F>=4?'Mixed signals.':'Weak / deteriorating fundamentals.',p.F>=7?'G':p.F>=4?'A':'R','Dilution test assumed; binary tests ignore magnitude.','If ≤4, review which tests failed.');
+ add('Accruals ratio','(Adj. PAT − CFO) / Total assets',`Adj PAT ${cr(L.adj)}, CFO ${cr(L.cfo)}, TA ${cr(L.ta)}`,pc(L.accr),L.accr>.05?'Profits running well ahead of cash.':L.accr>0?'Mild positive accruals.':'Cash earnings exceed accounting profit.',L.accr>.05?'R':L.accr>.02?'A':'G','Single-year; working-capital timing can swing it.','Track 3-year trend.');
+ const cp=avg(C[c].y.map(x=>x.cfoPat));add('CFO / PAT (5-yr avg and latest)','CFO ÷ Adjusted PAT',`Latest ${nx(L.cfoPat)}, 5-yr avg ${nx(cp)}`,nx(L.cfoPat),L.cfoPat<.7?'Weak cash backing of profits.':L.cfoPat<.9?'Below ideal cash conversion.':'Profits well backed by cash.',L.cfoPat<.7?'R':L.cfoPat<.9?'A':'G','Acquisition-related working capital can depress a single year.','Ask management for working-capital bridge.');
+ const rg=L.recG-L.gr;add('Receivables growth vs revenue growth','Δ% receivables − Δ% revenue',`Receivables ${pc(L.recG)}, revenue ${pc(L.gr)}`,(rg*100).toFixed(1)+' pp',rg>.10?'Receivables outpacing sales: possible aggressive recognition or weak collections.':rg>.03?'Slight build-up.':'In line.',rg>.10?'R':rg>.03?'A':'G','IT receivables include unbilled revenue.','Check ageing schedule and DSO trend.');
+ if(L.invG!=null){const ig=L.invG-L.gr;add('Inventory growth vs revenue growth','Δ% inventory − Δ% revenue',`Inventory ${pc(L.invG)}, revenue ${pc(L.gr)}`,(ig*100).toFixed(1)+' pp',ig>.10?'Inventory build-up ahead of sales; obsolescence / channel-stuffing risk.':'In line.',ig>.10?'R':ig>.03?'A':'G','Strategic stocking (e.g. leaf tobacco, API) can be deliberate.','Review inventory provision note.')}
+ else add('Inventory growth vs revenue growth','Δ% inventory − Δ% revenue','Inventory nil / immaterial','N/A','Not meaningful: services business carries no material inventory.','G','—','None.');
+ const md=L.em-P.em;add('Margin deterioration','EBITDA margin YoY change',`${pc(P.em)} → ${pc(L.em)}`,(md*1e4).toFixed(0)+' bps',md<-.02?'Material compression.':md<-.005?'Mild compression.':'Stable or expanding.',md<-.02?'R':md<-.005?'A':'G','Input-cost cycles are sector-wide.','Compare with sector peers.');
+ add('Exceptional items share','|Exceptional| ÷ reported PAT',`Exceptional ${cr(C[c].L.pat-C[c].L.adj)}`,pc(L.excShare),L.excShare>.15?'Reported PAT materially distorted; use adjusted PAT.':'Immaterial.',L.excShare>.15?'A':'G','Sign matters: gains flatter, charges depress.','Use adjusted PAT for valuation.');
+ (QUAL[c]||[]).forEach(q=>add(q[0],'Qualitative – annual report review','Source: '+q[3],q[1]==='N'?'Pending':'Reviewed',q[2],q[1],'Requires reading AR notes; not machine-calculable here.',q[1]==='N'?'Analyst to read the relevant AR note and update status.':'Monitor in next quarterly result.'));
+ return out}
+
+// ---------- portfolio ----------
+function capW(w,cap,keys,group,gcap){for(let k=0;k<30;k++){let s=keys.reduce((a,x)=>a+w[x],0);keys.forEach(x=>w[x]/=s);
+ let over=keys.filter(x=>w[x]>cap+1e-9);if(gcap){const gs={};keys.forEach(x=>gs[group[x]]=(gs[group[x]]||0)+w[x]);Object.keys(gs).forEach(g=>{if(gs[g]>gcap+1e-9)keys.filter(x=>group[x]===g).forEach(x=>w[x]*=gcap/gs[g])})}
+ over.forEach(x=>w[x]=cap);}const s=keys.reduce((a,x)=>a+w[x],0);keys.forEach(x=>w[x]/=s);return w}
+function port(type){const cash=type==='con'?.15:0;
+ let el=CO.filter(c=>(!D[c].up||$('upInc').checked)&&C[c].w.tot>=50&&C[c].w.red.length===0);
+ if(type==='con')el=el.filter(c=>C[c].fx.filter(f=>f.level==='R').length===0);
+ const w={},grp={};el.forEach(c=>{grp[c]=D[c].sec;const L=C[c].L,v=C[c].v,g=cagr(C[c].y[0].rev,L.rev,NY()-1)||0;
+  w[c]=type==='mod'?C[c].w.tot**2:type==='con'?C[c].w.tot*(1+20*v.dy):C[c].w.tot*(1+5*Math.max(g,0))});
+ if(!el.length)return {rows:[],cash:1};
+ const cap=type==='con'?.25:type==='gro'?.35:.30;capW(w,cap,el,grp,type==='gro'?.6:.45);
+ return {rows:el.map(c=>({c,w:w[c]*(1-cash)})).sort((a,b)=>b.w-a.w),cash}}
+
+// ---------- insights ----------
+function insights(){const out=[];CO.forEach(c=>{const L=C[c].L,P=C[c].y[NY()-2],v=C[c].v,n=D[c].name;
+ const add=(sev,ins,ev,imp,act)=>out.push({c,sev,ins,ev,imp,act});
+ if(L.recG-L.gr>.05)add(L.recG-L.gr>.10?'R':'A',`${n}: receivables growing faster than revenue`,`Receivables ${pc(L.recG)} vs revenue ${pc(L.gr)} in ${FY[NY()-1]}; DSO ${L.dso.toFixed(0)} days (prior ${P.dso.toFixed(0)})`,'Collections slowing or revenue pulled forward.','Request receivables ageing; watch next quarter DSO.');
+ if(L.cfoPat<.9)add(L.cfoPat<.7?'R':'A',`${n}: profit not fully backed by operating cash`,`CFO/adj. PAT ${nx(L.cfoPat)} (CFO ${cr(L.cfo)} vs PAT ${cr(L.adj)})`,'Earnings quality weaker than headline growth suggests.','Bridge working capital before adding weight.');
+ if(L.em-P.em<-.005)add(L.em-P.em<-.02?'R':'A',`${n}: EBITDA margin contracting`,`${pc(P.em)} → ${pc(L.em)} (${((L.em-P.em)*1e4).toFixed(0)} bps)`,'Pricing pressure or cost inflation eroding earnings power.','Compare against sector peers; revisit estimates.');
+ if(L.excShare>.15)add('A',`${n}: reported PAT distorted by one-offs`,`Exceptional/discontinued ${cr(L.pat-L.adj)} = ${pc(L.excShare)} of reported PAT; adjusted PAT growth ${pc(L.patGr)}`,'Headline P/E and growth overstate or understate core earnings.','Value on adjusted PAT; brief client on headline vs core.');
+ if(L.debt>0&&L.debtG!=null&&L.debtG>L.ebitdaGr+.1)add('A',`${n}: debt growing faster than EBITDA`,`Debt ${pc(L.debtG)} vs EBITDA ${pc(L.ebitdaGr)}`,'Leverage creeping up.','Monitor net debt / EBITDA each quarter.');
+ if(v.peRel>1.2)add('A',`${n}: valuation rich vs sector`,`P/E ${nx(v.pe,1)} vs sector median ${nx(C[c].sm.pe,1)}; DCF upside ${pc(v.up)}`,'Limited margin of safety; de-rating risk.','Stagger entry; set price-based add levels.');
+ if(v.up>.15)add('G',`${n}: trades below DCF value`,`DCF ₹${v.iv.toFixed(0)} vs price ₹${v.px}; upside ${pc(v.up)}`,'Potential value opportunity if cash flows hold.','Prioritise in allocation subject to quality filters.');
+ if(L.ben.M>-1.78)add('R',`${n}: Beneish M-Score above threshold`,`M = ${L.ben.M.toFixed(2)} (DSRI ${L.ben.DSRI.toFixed(2)}, SGI ${L.ben.SGI.toFixed(2)}, TATA ${L.ben.TATA.toFixed(3)})`,'Statistical pattern consistent with earnings management; not proof.','Escalate to forensic review before any allocation.');
+ if(L.patGr!=null&&L.patGr<-.1)add('R',`${n}: adjusted earnings falling`,`Adj. PAT ${pc(L.patGr)} YoY to ${cr(L.adj)}`,'Earnings base resetting.','Hold weight at zero until two quarters of stabilisation.');
+ });const o={R:0,A:1,G:2};return out.sort((a,b)=>o[a.sev]-o[b.sev])}
+
+// ---------- rendering ----------
+const PAGES=[['overview','1 Executive'],['health','2 Financial health'],['forensic','3 Forensic'],['valuation','4 Valuation'],['wiqs','5 WIQS'],['portfolio','6 Portfolio'],['insights','7 AI insights'],['data','8 Data & method'],['upload','9 Upload (Screener)']];
+$('nav').innerHTML=PAGES.map(p=>`<a href="#${p[0]}" data-p="${p[0]}">${p[1]}</a>`).join('');
+const charts={};
+function chart(id,cfg){if(typeof Chart==='undefined')return;charts[id]&&charts[id].destroy();const css=getComputedStyle(document.body);
+ Chart.defaults.color=css.color;Chart.defaults.font.family='Red Hat Text';cfg.options={responsive:true,maintainAspectRatio:false,...(cfg.options||{})};charts[id]=new Chart($(id),cfg)}
+const PAL=['#0b1f4b','#e0115f','#3a6fd8','#1a8a5a','#c98a00','#7a5cc2','#7a849c'];
+const sel=()=>$('fCo').value,secF=()=>$('fSec').value,fyI=()=>+$('fFy').value,rk=()=>$('fRisk').value;
+function initSel(){$('fCo').innerHTML=CO.map(c=>`<option value="${c}">${D[c].name}</option>`).join('');
+ $('fFy').innerHTML=FY.map((y,i)=>`<option value="${i}">${y}</option>`).join('');$('fFy').value=NY()-1;
+ ['cmpA','cmpB'].forEach((id,k)=>{$(id).innerHTML=CO.map(c=>`<option value="${c}">${D[c].name}</option>`).join('');$(id).value=CO[k?2:0]});}
+function vis(c){return !secF()||D[c].sec===secF()}
+
+function rOverview(){const P=port('mod'),cap=+$('cap').value||0,sel=P.rows;
+ const aw=avg(sel.map(r=>C[r.c].w.tot)),wq=sel.reduce((s,r)=>s+r.w*C[r.c].w.tot,0);
+ const reds=CO.flatMap(c=>C[c].fx.filter(f=>f.level==='R'));
+ const ex=CO.filter(c=>!sel.find(r=>r.c===c));
+ $('exec').innerHTML=`<h2 style="color:#fff">Recommendation: hold ${sel.length} of ${CO.length} names, led by <b>${sel.slice(0,2).map(r=>D[r.c].name).join(' and ')}</b></h2>
+ <p style="margin:0">Portfolio weighted WIQS ${wq.toFixed(0)}/100 (${wq>=75?'High-quality core':wq>=60?'Quality':'Watchlist'}). Excluded: ${ex.map(c=>D[c].name+' ('+(C[c].w.red.length?'forensic red flag':'WIQS '+C[c].w.tot.toFixed(0))+')').join('; ')||'none'}. Inputs other than FY26 headline figures are unverified – see the Data tab before relying on any number.</p>`;
+ const k=[[rs(cap),'Investment capital'],[sel.length+' / '+CO.length,'Companies selected / analysed'],[aw?aw.toFixed(1):'N/A','Average WIQS of selected'],[wq>=75?'High quality':wq>=60?'Quality':'Watchlist','Portfolio quality class'],[reds.length,'Red forensic alerts'],['31-Mar-2026','Latest financial data date']];
+ $('ovK').innerHTML=k.map(x=>`<div class="k"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+ chart('cAlloc',{type:'bar',data:{labels:sel.map(r=>D[r.c].name),datasets:[{data:sel.map(r=>+(r.w*100).toFixed(1)),backgroundColor:'#e0115f'}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'% of capital'}}}}});
+ const se={};sel.forEach(r=>se[D[r.c].sec]=(se[D[r.c].sec]||0)+r.w);
+ chart('cSector',{type:'doughnut',data:{labels:Object.keys(se),datasets:[{data:Object.values(se).map(x=>+(x*100).toFixed(1)),backgroundColor:PAL}]}});
+ $('ovAlerts').innerHTML=reds.length?`<table class="stack"><thead><tr><th>Company</th><th>Alert</th><th>Evidence</th><th>Action</th></tr></thead><tbody>${reds.map(f=>`<tr><td>${D[f.c].name}</td><td>${pill('R')} ${f.test}</td><td>${f.result} – ${f.interp}</td><td>${f.action}</td></tr>`).join('')}</tbody></table>`:'<p>No red alerts.</p>'}
+
+function u(c,i,f,txt){return isV(c,i,f)?txt:`<span class="unv" title="Unverified input">${txt}</span>`}
+function rHealth(){const c=sel(),i=fyI(),o=C[c].y[i];$('hTitle').textContent=`${D[c].name} · ${D[c].sec} · ${FY[i]}`;
+ const k=[[u(c,i,'rev',cr(o.rev)),'Revenue (cr)'],[u(c,i,'ebitda',cr(o.ebitda)),'EBITDA (cr)'],[u(c,i,'pat',cr(o.pat)),'Reported PAT (cr)'],[pc(o.gr),'Revenue growth'],[pc(o.em),'EBITDA margin'],[pc(o.npm),'Net profit margin'],[pc(o.roe),'ROE (adj.)'],[pc(o.roce),'ROCE'],[nx(o.cr),'Current ratio'],[nx(o.de),'Debt / equity'],[u(c,i,'cfo',cr(o.cfo)),'CFO (cr)'],[cr(o.fcf),'Free cash flow (cr)']];
+ $('hK').innerHTML=k.map(x=>`<div class="k"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+ const y=C[c].y;chart('cPL',{type:'line',data:{labels:FY,datasets:[['Revenue','rev'],['EBITDA','ebitda'],['Adj. PAT','adj']].map((d,j)=>({label:d[0],data:y.map(x=>x[d[1]]),borderColor:PAL[j],backgroundColor:PAL[j],tension:.25}))}});
+ chart('cCF',{type:'bar',data:{labels:FY,datasets:[{label:'CFO',data:y.map(x=>x.cfo),backgroundColor:'#0b1f4b'},{label:'Adj. PAT',data:y.map(x=>x.adj),backgroundColor:'#e0115f'},{label:'FCF',data:y.map(x=>x.fcf),backgroundColor:'#3a6fd8'}]}});
+ const rows=[['Revenue growth','gr',pc],['EBITDA growth','ebitdaGr',pc],['Adj. PAT growth','patGr',pc],['EBITDA margin','em',pc],['EBIT margin','ebm',pc],['Net margin (reported)','npm',pc],['ROE (adj.)','roe',pc],['ROCE','roce',pc],['ROA','roa',pc],['Current ratio','cr',nx],['Quick ratio','qr',nx],['Working capital (cr)','wc',cr],['Debt / equity','de',nx],['Debt / EBITDA','dE',nx],['Net debt (cr)','nd',cr],['Net debt / EBITDA','ndE',nx],['Interest coverage','icr',x=>x==null?'N/A (no finance cost)':nx(x,1)],['Inventory turnover','invT',x=>x==null?'N/A (no inventory)':nx(x,1)],['Receivables turnover','recT',nx],['Payables turnover','payT',nx],['Asset turnover','at',nx],['Working-capital cycle (days)','ccc',x=>x.toFixed(0)],['CFO (cr)','cfo',cr],['Free cash flow (cr)','fcf',cr],['CFO / adj. PAT','cfoPat',nx],['Capex intensity','capInt',pc],['Dividend coverage (FCF/div)','divCov',nx],['Accruals ratio','accr',pc]];
+ const L=y[NY()-1];
+ $('hTab').innerHTML=`<table><thead><tr><th>Metric</th>${FY.map(f=>`<th class="n">${f}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td>${y.map(x=>`<td class="n">${x[r[1]]==null&&r[2]===pc?'N/A':r[2](x[r[1]])}</td>`).join('')}</tr>`).join('')}
+ <tr><td>Revenue CAGR FY22–26</td><td class="n" colspan="5">${pc(cagr(y[0].rev,L.rev,4))}</td></tr><tr><td>Adj. PAT CAGR FY22–26</td><td class="n" colspan="5">${pc(cagr(y[0].adj,L.adj,4))}</td></tr><tr><td>Earnings consistency (σ of adj. PAT growth)</td><td class="n" colspan="5">${pc(sd(y.slice(1).map(x=>x.patGr)))}</td></tr></tbody></table>`}
+
+function rForensic(){const cs=CO.filter(vis);
+ $('fSum').innerHTML=`<table class="stack"><thead><tr><th>Company</th><th class="n">Beneish M</th><th class="n">Altman Z″</th><th class="n">Piotroski F</th><th class="n">Accruals</th><th class="n">CFO/PAT</th><th class="n">Recv. growth</th><th class="n">Inv. growth</th><th>Red / Amber</th></tr></thead><tbody>${cs.map(c=>{const L=C[c].L,f=C[c].fx;return `<tr><td>${D[c].name}</td><td class="n">${L.ben.M.toFixed(2)}</td><td class="n">${L.z.Z.toFixed(2)} (${L.z.zone})</td><td class="n">${L.pio.F}/9</td><td class="n">${pc(L.accr)}</td><td class="n">${nx(L.cfoPat)}</td><td class="n">${pc(L.recG)}</td><td class="n">${L.invG==null?'N/A':pc(L.invG)}</td><td>${f.filter(x=>x.level==='R').length} / ${f.filter(x=>x.level==='A').length}</td></tr>`}).join('')}</tbody></table>`;
+ let all=cs.flatMap(c=>C[c].fx);if(rk())all=all.filter(f=>f.level===rk());
+ if($('fCo').dataset.touched==='1')all=all.filter(f=>f.c===sel());
+ const o={R:0,A:1,N:2,G:3};all.sort((a,b)=>o[a.level]-o[b.level]);
+ $('fList').innerHTML=all.length?all.map(f=>`<details><summary>${pill(f.level)} ${D[f.c].name} – ${f.test}: ${f.result}</summary><table><tbody><tr><th>Formula</th><td>${f.formula}</td></tr><tr><th>Inputs / evidence</th><td>${f.inputs}</td></tr><tr><th>Interpretation</th><td>${f.interp}</td></tr><tr><th>Limitations</th><td>${f.limit}</td></tr><tr><th>Recommended action</th><td>${f.action}</td></tr></tbody></table></details>`).join(''):'<p>No alerts match the filters.</p>'}
+
+function rValuation(){const cs=CO.filter(vis);
+ $('pxTab').innerHTML=`<table class="stack"><thead><tr><th>Company</th><th class="n">Price (₹)</th><th>Price date / basis</th><th class="n">Shares (cr)</th><th class="n">Market cap (cr)</th></tr></thead><tbody>${CO.map(c=>`<tr><td>${D[c].name}</td><td class="n"><input type="number" data-px="${c}" value="${PX[c]}" style="width:110px"></td><td class="note">${D[c].pxd}</td><td class="n">${D[c].sh}</td><td class="n">${cr(C[c].v.mc)}</td></tr>`).join('')}</tbody></table>`;
+ document.querySelectorAll('[data-px]').forEach(e=>e.addEventListener('change',()=>{const v=+e.value;if(v>0){PX[e.dataset.px]=v;all()}}));
+ chart('cPE',{type:'bar',data:{labels:cs.map(c=>D[c].name),datasets:[{label:'P/E (adj.)',data:cs.map(c=>+C[c].v.pe.toFixed(1)),backgroundColor:'#0b1f4b'},{label:'Sector median',data:cs.map(c=>+C[c].sm.pe.toFixed(1)),backgroundColor:'#e0115f'}]}});
+ $('vTab').innerHTML=`<table class="stack"><thead><tr><th>Company</th><th class="n">P/E</th><th class="n">P/B</th><th class="n">EV/EBITDA</th><th class="n">EV/EBIT</th><th class="n">Div. yield</th><th class="n">FCF yield</th><th class="n">DCF value (₹)</th><th class="n">Upside</th><th>Conclusion</th></tr></thead><tbody>${cs.map(c=>{const v=C[c].v;return `<tr><td>${D[c].name}</td><td class="n">${nx(v.pe,1)}</td><td class="n">${nx(v.pb,1)}</td><td class="n">${nx(v.evE,1)}</td><td class="n">${nx(v.evEbit,1)}</td><td class="n">${pc(v.dy)}</td><td class="n">${pc(v.fy)}</td><td class="n">${rs(v.iv)}</td><td class="n">${pc(v.up)}</td><td>${pill(v.label==='Undervalued'?'G':v.label==='Overvalued'?'R':'A')} ${v.label}</td></tr>`}).join('')}</tbody></table>
+ <p class="note">Historical valuation: price history is not embedded (no live feed). Historical P/E can be added by importing FY-end prices; the current-price P/E on each year's earnings is: ${cs.map(c=>D[c].name+' '+C[c].y.map((o,i)=>FY[i]+' '+(C[c].v.mc/o.adj).toFixed(0)+'×').join(', ')).join(' | ')}.</p>`;
+ const c=sel(),w=+$('dW').value/100,tg=+$('dT').value/100,g=gS(D[c].sec);$('sensT').textContent=`DCF sensitivity – ${D[c].name} (₹ per share; rows WACC, columns terminal growth)`;
+ const ws=[-1,-.5,0,.5,1].map(d=>w+d/100),ts=[-1,-.5,0,.5,1].map(d=>tg+d/100);
+ $('sens').innerHTML=`<table><thead><tr><th>WACC \\ g</th>${ts.map(t=>`<th class="n">${(t*100).toFixed(1)}%</th>`).join('')}</tr></thead><tbody>${ws.map(x=>`<tr><th>${(x*100).toFixed(1)}%</th>${ts.map(t=>{const v=dcf(c,x,t,g);return `<td class="n" style="${v>PX[c]?'color:var(--g)':'color:var(--r)'}">${rs(v)}</td>`}).join('')}</tr>`).join('')}</tbody></table><p class="note">Green = above current price ₹${PX[c]}.</p>`}
+
+function rWiqs(){$('wIn').innerHTML=Object.keys(W).map(k=>`<label>${WN[k]}<input type="number" min="0" max="50" data-w="${k}" value="${W[k]}"></label>`).join('');
+ const ws=Object.values(W).reduce((s,x)=>s+x,0);$('wSum').textContent=`Weights sum to ${ws}% (normalised automatically). Any red forensic flag caps total WIQS at 60 so profitability cannot hide it.`;
+ document.querySelectorAll('[data-w]').forEach(e=>e.addEventListener('change',()=>{W[e.dataset.w]=Math.max(0,+e.value||0);all()}));
+ const cs=CO.filter(vis).sort((a,b)=>C[b].w.tot-C[a].w.tot);
+ $('wTab').innerHTML=`<table class="stack"><thead><tr><th>#</th><th>Company</th><th class="n">WIQS</th>${Object.keys(W).map(k=>`<th class="n">${WN[k].split(' ')[0]}</th>`).join('')}<th>Category</th><th class="n">Data confidence</th></tr></thead><tbody>${cs.map((c,i)=>{const w=C[c].w;return `<tr><td>${i+1}</td><td>${D[c].name}</td><td class="n"><b>${w.tot.toFixed(1)}</b>${w.capped?' (capped)':''}</td>${Object.keys(W).map(k=>`<td class="n">${w.comp[k].toFixed(0)}</td>`).join('')}<td>${w.cat}</td><td class="n">${pc(C[c].conf,0)}</td></tr>`}).join('')}</tbody></table>
+ <p class="note">Categories: ≥75 High-quality core · 60–75 Quality – accumulate · 45–60 Watchlist · &lt;45 Avoid. Data confidence = share of inputs verified against a cited source.</p>`;
+ const a=$('cmpA').value,b=$('cmpB').value,ks=Object.keys(W);
+ chart('cRadar',{type:'radar',data:{labels:ks.map(k=>WN[k].split(' ')[0]),datasets:[a,b].map((c,j)=>({label:D[c].name,data:ks.map(k=>+C[c].w.comp[k].toFixed(0)),borderColor:PAL[j],backgroundColor:PAL[j]+'33'}))},options:{scales:{r:{min:0,max:100}}}});
+ chart('cWT',{type:'line',data:{labels:FY,datasets:CO.filter(vis).map((c,j)=>({label:D[c].name,data:C[c].hist.map(h=>+h.tot.toFixed(1)),borderColor:PAL[j%PAL.length],backgroundColor:PAL[j%PAL.length]}))},options:{scales:{y:{min:0,max:100}}}});
+ $('wSW').innerHTML=cs.map(c=>{const w=C[c].w,ks2=Object.keys(w.comp).sort((x,y)=>w.comp[y]-w.comp[x]);return `<details><summary>${D[c].name} – ${w.tot.toFixed(1)} (${w.cat})</summary><p><b>Strengths:</b> ${ks2.slice(0,2).map(k=>WN[k]+' '+w.comp[k].toFixed(0)).join(', ')}<br><b>Weaknesses:</b> ${ks2.slice(-2).map(k=>WN[k]+' '+w.comp[k].toFixed(0)).join(', ')}<br><b>Forensic warnings:</b> ${w.red.join('; ')||'none red'}${C[c].fx.filter(f=>f.level==='A').length?'; amber: '+C[c].fx.filter(f=>f.level==='A').map(f=>f.test).join(', '):''}</p></details>`}).join('')}
+
+function rPort(){const cap=Math.max(0,+$('cap').value||0),t=$('pSel').value,P=port(t);
+ let inv=0,divE=0;const rows=P.rows.map(r=>{const px=PX[r.c],amt=cap*r.w,q=Math.floor(amt/px),iv=q*px;inv+=iv;divE+=iv*C[r.c].v.dy;return {...r,amt,q,iv}});
+ const hhi=P.rows.reduce((s,r)=>s+(r.w/(1-P.cash||1))**2,0);
+ const se={};P.rows.forEach(r=>se[D[r.c].sec]=(se[D[r.c].sec]||0)+r.w);
+ $('pK').innerHTML=[[rs(inv),'Invested in equities'],[rs(cap-inv),'Cash reserve + rounding residual'],[rows.length,'Holdings'],[pc(rows[0]?rows[0].w:0),'Largest position'],[(1/hhi).toFixed(1),'Effective no. of stocks (1/HHI)'],[rs(divE),'Est. annual dividend']].map(x=>`<div class="k"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+ $('pTab').innerHTML=`<table class="stack"><thead><tr><th>Company</th><th>Sector</th><th class="n">Weight</th><th class="n">Amount</th><th class="n">Price</th><th class="n">Shares</th><th class="n">WIQS</th><th>Thesis</th><th>Main risk</th></tr></thead><tbody>${rows.map(r=>{const c=r.c,w=C[c].w,L=C[c].L,v=C[c].v;const top=Object.keys(w.comp).sort((x,y)=>w.comp[y]-w.comp[x]);const amb=C[c].fx.find(f=>f.level==='A');return `<tr><td>${D[c].name}</td><td>${D[c].sec}</td><td class="n">${pc(r.w)}</td><td class="n">${rs(r.amt)}</td><td class="n">${rs(PX[c])}</td><td class="n">${r.q.toLocaleString('en-IN')}</td><td class="n">${w.tot.toFixed(0)}</td><td>Strong ${WN[top[0]].toLowerCase()} (${w.comp[top[0]].toFixed(0)}); ROE ${pc(L.roe,0)}, CFO/PAT ${nx(L.cfoPat,2)}; ${v.label.toLowerCase()} (DCF ${pc(v.up,0)}).</td><td>${amb?amb.test+': '+amb.interp:'Valuation de-rating'}</td></tr>`}).join('')}${P.cash?`<tr><td>Cash / liquid fund reserve</td><td>—</td><td class="n">${pc(P.cash)}</td><td class="n">${rs(cap*P.cash)}</td><td></td><td></td><td></td><td>Dry powder to add on corrections</td><td>Opportunity cost</td></tr>`:''}</tbody></table><p class="note">Sector split: ${Object.entries(se).map(e=>e[0]+' '+pc(e[1])).join(' · ')}. Changing capital rescales amounts and share counts; weights stay fixed.</p>`;
+ const ps={mod:port('mod'),con:port('con'),gro:port('gro')};
+ chart('cP3',{type:'bar',data:{labels:CO.map(c=>D[c].name).concat('Cash'),datasets:Object.entries(ps).map(([k,p],j)=>({label:{mod:'Moderate',con:'Conservative',gro:'Growth'}[k],data:CO.map(c=>{const r=p.rows.find(x=>x.c===c);return r?+(r.w*100).toFixed(1):0}).concat(+(p.cash*100).toFixed(1)),backgroundColor:PAL[j]}))},options:{scales:{y:{title:{display:true,text:'% weight'}}}}});
+ const ex=r=>{const c=r.c;return Math.max(-.05,Math.min(.15,cagr(C[c].y[0].adj,C[c].L.adj,NY()-1)||0))+C[c].v.dy};
+ const sc3=[['Bull','base + 8 pp re-rating',.08],['Base','earnings CAGR (capped −5% to 15%) + dividend yield',0],['Bear','base − 20 pp de-rating / market drawdown',-.20]];
+ $('scen').innerHTML=`<table><thead><tr><th>Scenario</th><th>Assumption per stock</th><th class="n">Return</th><th class="n">Value in 1 yr</th></tr></thead><tbody>${sc3.map(s=>{const r=rows.reduce((a,x)=>a+x.w*(ex(x)+s[2]),0)+P.cash*.065;return `<tr><td>${s[0]}</td><td class="note">${s[1]}; cash at 6.5%</td><td class="n">${pc(r)}</td><td class="n">${rs(cap*(1+r))}</td></tr>`}).join('')}</tbody></table><p class="note">Illustrative only. Not a forecast or guaranteed return; before tax and costs.</p>`;
+ $('pRules').innerHTML=`<p><b>Eligibility (all portfolios):</b> WIQS ≥ 50 and no red forensic flag. Conservative also excludes any company with a red alert of any kind.</p><p><b>Moderate:</b> weight ∝ WIQS², max 30% per stock, max 45% per sector. <b>Conservative:</b> weight ∝ WIQS × (1 + 20 × dividend yield), max 25% per stock, 15% cash reserve. <b>Growth:</b> weight ∝ WIQS × (1 + 5 × revenue CAGR), max 35% per stock, max 60% per sector.</p>`}
+
+function rInsights(){let ins=insights().filter(x=>vis(x.c));if(rk())ins=ins.filter(x=>x.sev===rk());
+ $('iList').innerHTML=ins.map(x=>`<details><summary>${pill(x.sev)} ${x.ins}</summary><table><tbody><tr><th>Company</th><td>${D[x.c].name}</td></tr><tr><th>Evidence</th><td>${x.ev}</td></tr><tr><th>Possible implication</th><td>${x.imp}</td></tr><tr><th>Wealth-manager action</th><td>${x.act}</td></tr></tbody></table></details>`).join('')||'<p>No insights match the filters.</p>';
+ const A=[['Data extraction','FY26 results releases (web search)','"Find consolidated FY26 revenue, PAT, EBITDA for [company] from the results release."','Headline figures + one-offs recorded with source','Cross-checked across ≥2 outlets','Pending student review against AR PDFs'],
+ ['Ratio & forensic engine','Dataset (this page)','"Implement Beneish, Altman Z″, Piotroski, accruals and cash-conversion tests with formulas shown."','Deterministic JavaScript, recalculated on every change','Formulas visible on Forensic tab','Pending'],
+ ['Insight rules','Calculated ratios','"Generate monitoring insights only when a numeric threshold fires; cite the numbers."','Rule set on Insights tab (9 rules)','Each insight shows its evidence','Pending'],
+ ['WIQS design','Ratios, forensic outputs, valuation','"Design a 7-component 100-point quality score with sector adjustment and a forensic cap."','Scoring bands on Data tab; red-flag cap at 60','Weights editable to test robustness','Pending'],
+ ['Portfolio','WIQS, prices, risk profile','"Allocate ₹50 lakh for a moderate-risk HNI using quality, valuation and forensic filters."','Rule-based weights with caps','Weights sum to 100%; capital changes rescale only','Pending']];
+ $('audit').innerHTML=`<table class="stack"><thead><tr><th>Step</th><th>Input data</th><th>Prompt used</th><th>AI output</th><th>Verification</th><th>Human-reviewed conclusion</th></tr></thead><tbody>${A.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+
+function rData(){const tot=CO.length*F.length*NY(),v=Object.keys(VER).length;
+ $('dK').innerHTML=[[FY[0]+'–'+FY[NY()-1],'Financial years covered'],['Consolidated','Statement basis'],[pc(v/tot,0),'Inputs verified'],[tot-v,'Inputs awaiting verification']].map(x=>`<div class="k"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+ $('srcTab').innerHTML=`<table class="stack"><thead><tr><th>ID</th><th>Source</th><th>What it supports</th><th>Link</th></tr></thead><tbody>${SRC.map(s=>`<tr><td>${s[0]}</td><td>${s[1]}</td><td>${s[3]}</td><td>${s[2]==='—'?'—':`<a href="${s[2]}" target="_blank" rel="noopener">open</a>`}</td></tr>`).join('')}</tbody></table>`;
+ $('dqTab').innerHTML=`<table class="stack"><thead><tr><th>Company</th><th class="n">Verified inputs</th><th>Verified items</th><th>Status</th></tr></thead><tbody>${CO.map(c=>{const ks=Object.keys(VER).filter(k=>k.startsWith(c+'|'));return `<tr><td>${D[c].name}</td><td class="n">${pc(C[c].conf,0)}</td><td class="note">${ks.map(k=>k.split('|').slice(1).join(' ')).join(', ')}</td><td>${C[c].conf>.8?pill('G'):pill('A')} ${C[c].conf>.8?'Verified':'Partly verified'}</td></tr>`}).join('')}</tbody></table>`;
+ $('fieldList').textContent=F.join(', ');
+ const defs=[['ROE','Adj. PAT ÷ average equity'],['ROCE','EBIT ÷ (equity + borrowings)'],['Adjusted PAT','Reported PAT − exceptional/discontinued items'],['Free cash flow','CFO − capex'],['Net debt','Borrowings − (cash + liquid investments); negative = net cash'],['Working-capital cycle','DSO + DIO − DPO (days)'],['Accruals ratio','(Adj. PAT − CFO) ÷ total assets'],['EV','Market cap + borrowings − cash & liquid investments'],['DCF','5-yr explicit FCF at sector growth, Gordon terminal value, + net cash, ÷ shares'],['WIQS – Financial strength','Current ratio 1→2.5, D/E 1→0, interest cover 3→30, net debt/EBITDA 1→−1 (each scaled 0–100, averaged)'],['WIQS – Profitability','ROE 8%→35%, ROCE 10%→45%, EBITDA margin vs sector median 0.7→1.2×'],['WIQS – Earnings quality','5-yr avg CFO/PAT 0.6→1.1, accruals 8%→−4%, FCF/PAT 0.4→1.0'],['WIQS – Forensic risk','100 minus: Beneish red 35, Altman distress 30 / grey 10, Piotroski ≤3 30 / ≤5 10, receivables gap >10pp 15, exceptional >15% 10, CFO/PAT <0.7 15, qualitative red 20'],['WIQS – Growth','Revenue and adj. PAT CAGR 0%→15%'],['WIQS – Valuation','DCF upside −40%→+40%, P/E ÷ sector median 1.3→0.7'],['WIQS – Resilience','Min/avg EBITDA margin 0.7→1, cash/assets 0→35%, share of years with PAT growth'],['Sector adjustment','Margins and P/E judged against same-sector median; inventory tests N/A for IT']];
+ $('defs').innerHTML=`<table class="stack"><thead><tr><th>Term</th><th>Definition / rule</th></tr></thead><tbody>${defs.map(d=>`<tr><td>${d[0]}</td><td>${d[1]}</td></tr>`).join('')}</tbody></table>`;
+ $('lims').innerHTML=['Most balance-sheet and cash-flow inputs and FY22–FY24 P&L lines are unverified model-recalled values; replace them from annual reports via Import.','Market prices are static reference values; the page cannot fetch live data.','HUL revenue basis shifts between FY24 and FY25 (net revenue incl. other operating income, continuing operations); restate from AR.','Beneish uses SGAI = 1 (SG&A not captured) and is calibrated on US manufacturers.','Altman uses total equity as a retained-earnings proxy.','Piotroski dilution test is assumed passed; quarterly data not yet embedded.','DCF is sensitive to WACC and terminal growth; see the sensitivity grid.','Scenario returns are illustrative assumptions, not forecasts.'].map(x=>`<li>${x}</li>`).join('')}
+
+function csv(){const L=['company,fy,field,value,status'];CO.forEach(c=>FY.forEach((y,i)=>{F.forEach(f=>L.push([c,y,f,D[c].d[f][i],isV(c,i,f)?'verified':'unverified'].join(',')));
+ ['gr','em','roe','roce','cr','de','cfoPat','accr','fcf'].forEach(k=>{const v=C[c].y[i][k];L.push([c,y,'calc_'+k,v==null?'':(+v).toFixed(4),'calculated'].join(','))})}));
+ CO.forEach(c=>{const w=C[c].w;L.push([c,'latest','WIQS',w.tot.toFixed(2),'model'].join(','));L.push([c,'latest','price',PX[c],'market-unverified'].join(','))});return L.join('\n')}
+$('expBtn').addEventListener('click',async()=>{const t=csv();try{await navigator.clipboard.writeText(t);$('impMsg').textContent='Copied '+t.split('\n').length+' rows to clipboard – paste into Excel.'}catch(e){$('expOut').style.display='block';$('expOut').value=t;$('impMsg').textContent='Clipboard blocked – CSV shown below; select all and copy.'}});
+$('expShow').addEventListener('click',()=>{$('expOut').style.display='block';$('expOut').value=csv()});
+$('impBtn').addEventListener('click',()=>{let ok=0,bad=0;$('imp').value.split(/\r?\n/).forEach(l=>{const p=l.split(',').map(s=>s.trim());if(p.length<4||p[0]==='company')return;
+ const [c,y,f,val,st]=p,v=parseFloat(val);if(!D[c]||!F.includes(f)||!/^FY\d\d$/.test(y)||!isFinite(v)){bad++;return}
+ let i=FY.indexOf(y);if(i<0){FY.push(y);FY.sort();CO.forEach(k=>F.forEach(ff=>{const a=D[k].d[ff];a.splice(FY.indexOf(y),0,a[a.length-1])}));i=FY.indexOf(y)}
+ D[c].d[f][i]=v;const key=c+'|'+y+'|'+f;if((st||'').toLowerCase()==='verified')VER[key]='Import';else delete VER[key];ok++});
+ $('impMsg').textContent=`Applied ${ok} values${bad?', skipped '+bad+' invalid rows':''}. New years are seeded with the prior year until every field is imported.`;initSel();all()});
+
+function show(){const h=(location.hash||'#overview').slice(1),p=PAGES.find(x=>x[0]===h)?h:'overview';
+ document.querySelectorAll('section.pg').forEach(s=>s.classList.toggle('on',s.id===p));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));render(p)}
+function render(p){({overview:rOverview,health:rHealth,forensic:rForensic,valuation:rValuation,wiqs:rWiqs,portfolio:rPort,insights:rInsights,data:rData,upload:rUpload})[p]()}
+// ---------- Screener upload ----------
+const MAP=[['rev','Sales','direct'],['cogs','Raw Material Cost − Change in Inventory + Power & Fuel + Other Mfr. Exp (+ Employee Cost if materials < 5% of sales, e.g. IT)','derived'],['oi','Other Income','direct'],['ebitda','Sales − all operating expenses','derived'],['da','Depreciation','direct'],['fin','Interest','direct'],['pat','Net profit','direct'],['exc','Not in Screener → 0','estimated'],['ta','Balance-sheet Total','direct'],['eq','Equity Share Capital + Reserves','direct'],['debt','Borrowings','direct'],['ca','Other Assets (proxy for current assets)','estimated'],['cl','Other Liabilities (proxy for current liabilities)','estimated'],['inv','Inventory','direct'],['rec','Receivables','direct'],['pay','50% of Other Liabilities (estimate)','estimated'],['cash','Cash & Bank + Investments','derived'],['ppe','Net Block + Capital Work in Progress','direct'],['cfo','Cash from Operating Activity','direct'],['capex','Δ(Net Block + CWIP) + Depreciation, floor 0','estimated'],['div','Dividend Amount','direct']];
+function parseCSV(t){return t.split(/\r?\n/).map(l=>{const o=[];let c='',q=false;for(const ch of l){if(ch==='"')q=!q;else if(ch===','&&!q){o.push(c);c=''}else c+=ch}o.push(c);return o.map(x=>{const n=parseFloat(x.replace(/,/g,''));return x.trim()!==''&&isFinite(n)&&/^[\s\d.,\-]+$/.test(x)?n:x.trim()})})}
+function parseScreener(rows){const lab=r=>String((rows[r]||[])[0]??'').trim().toLowerCase();
+ const find=(t,from=0,to=rows.length)=>{for(let r=from;r<to;r++)if(lab(r).startsWith(t))return r;return -1};
+ const pl=find('profit & loss'),qt=find('quarters'),bs=find('balance sheet'),cf=find('cash flow'),pr=find('price'),dv=find('derived');
+ if(pl<0||bs<0||cf<0)throw new Error('This does not look like a Screener "Data Sheet" (missing PROFIT & LOSS / BALANCE SHEET / CASH FLOW sections).');
+ const row=(t,a,b)=>{const r=find(t,a,b);return r<0?null:rows[r].slice(1)};
+ const plE=qt>0?qt:bs,bsE=cf,cfE=pr>0?pr:rows.length;
+ const dates=row('report date',pl,plE);if(!dates)throw new Error('No Report Date row in the P&L section.');
+ const toD=v=>typeof v==='number'?new Date(Math.round((v-25569)*864e5)):new Date(v);
+ const idx=dates.map((d,i)=>d!==''&&d!=null?i:-1).filter(i=>i>=0);if(idx.length<5)throw new Error('Need at least 5 annual columns; found '+idx.length+'.');
+ const use=idx.slice(-5),lbl=use.map(i=>{const d=toD(dates[i]);return isNaN(d)?String(dates[i]):d.toLocaleString('en-IN',{month:'short',year:'numeric'})});
+ const g=(t,a,b)=>{const r=row(t,a,b);return use.map(i=>r?(+r[i]||0):0)};const has=(t,a,b)=>!!row(t,a,b);
+ const S=g('sales',pl,plE),RM=g('raw material',pl,plE),CI=g('change in inventory',pl,plE),PF=g('power',pl,plE),OM=g('other mfr',pl,plE),EC=g('employee',pl,plE),SA=g('selling',pl,plE),OE=g('other expenses',pl,plE),OI=g('other income',pl,plE),DEP=g('depreciation',pl,plE),INT=g('interest',pl,plE),NP=g('net profit',pl,plE),DIV=g('dividend amount',pl,plE);
+ const EQ=g('equity share capital',bs,bsE),RES=g('reserves',bs,bsE),BOR=g('borrowings',bs,bsE),OL=g('other liabilities',bs,bsE),TOT=g('total',bs,bsE),NB=g('net block',bs,bsE),CW=g('capital work',bs,bsE),INV=g('investments',bs,bsE),OA=g('other assets',bs,bsE),REC=g('receivables',bs,bsE),INVT=g('inventory',bs,bsE),CASH=g('cash & bank',bs,bsE);
+ const CFO=g('cash from operating',cf,cfE);
+ const d={rev:S,oi:OI,da:DEP,fin:INT,pat:NP,div:DIV,ta:TOT,debt:BOR,inv:INVT,rec:REC,cfo:CFO};
+ d.cogs=S.map((s,i)=>{let c=RM[i]-CI[i]+PF[i]+OM[i];if(c<.05*s)c+=EC[i];return Math.max(c,1)});
+ d.ebitda=S.map((s,i)=>s-(RM[i]-CI[i]+PF[i]+OM[i]+EC[i]+SA[i]+OE[i]));
+ d.exc=S.map(()=>0);d.eq=EQ.map((e,i)=>e+RES[i]);d.ca=OA.map(x=>Math.max(x,1));d.cl=OL.map(x=>Math.max(x,1));d.pay=OL.map(x=>Math.max(x*.5,1));
+ d.cash=CASH.map((c,i)=>c+INV[i]);d.ppe=NB.map((n,i)=>n+CW[i]);
+ const pr0=[];{const r=row('net block',bs,bsE),r2=row('capital work',bs,bsE),k=idx[idx.length-6];pr0.push(k!=null&&r?(+r[k]||0)+(r2?+r2[k]||0:0):null)}
+ d.capex=d.ppe.map((p,i)=>{const prev=i?d.ppe[i-1]:pr0[0];return prev==null?Math.max(DEP[i],0):Math.max(p-prev+DEP[i],0)});
+ const name=String((rows[find('company name')]||[])[1]||'Uploaded company').trim();
+ const findAny=t=>{const r=find(t);return r<0?null:rows[r][1]};
+ let px=+findAny('current price')||0;
+ const sR=row('adjusted equity shares',dv>0?dv:0);let sh=sR?+sR[use[4]]||0:0;
+ if(!sh){const n=row('no. of equity shares',bs,bsE);sh=n?(+n[use[4]]||0)/1e7:0}
+ if(!sh){const n=+findAny('number of shares');sh=n?n/1e7:0}
+ if(!px){const p=row('price',pr);px=p?+p[use[4]]||0:0}
+ const warn=[];if(!has('cash from operating',cf,cfE))warn.push('Cash from Operating Activity missing');if(!sh)warn.push('Share count missing – enter it manually');if(!px)warn.push('Price missing – enter it on the Valuation tab');
+ return {name,d,lbl,px,sh,warn}}
+let PEND=null;
+$('upFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('upMsg').textContent='Reading '+f.name+'…';$('upPrev').innerHTML='';
+ try{let rows;if(/\.csv$/i.test(f.name))rows=parseCSV(await f.text());else{if(typeof XLSX==='undefined')throw new Error('Excel reader did not load; save the Data Sheet as CSV and upload that.');
+  const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const sn=wb.SheetNames.find(n=>/data sheet/i.test(n))||wb.SheetNames[0];rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:''})}
+  PEND=parseScreener(rows);const p=PEND;
+  $('upMsg').textContent=`Parsed "${p.name}" – columns ${p.lbl.join(', ')} mapped to ${FY.slice(-5).join(', ')}.`+(p.warn.length?' Warnings: '+p.warn.join('; ')+'.':'');
+  const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  $('upPrev').innerHTML=`<div class="scroll"><table><thead><tr><th>Field</th>${p.lbl.map(l=>`<th class="n">${esc(l)}</th>`).join('')}</tr></thead><tbody>${MAP.map(m=>`<tr><td>${FN[m[0]]}${m[2]!=='direct'?' <span class="note">('+m[2]+')</span>':''}</td>${p.d[m[0]].map(v=>`<td class="n">${cr(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:10px"><label>Display name<input id="upName" value="${esc(p.name)}"></label><label>Shares (crore)<input id="upSh" type="number" step="0.01" value="${p.sh?p.sh.toFixed(2):''}"></label><label>Price (₹)<input id="upPx" type="number" value="${p.px||''}"></label><button class="pri" id="upAdd">Add to dashboard</button></div>`;
+  $('upAdd').addEventListener('click',addUp)}
+ catch(err){PEND=null;$('upMsg').textContent='Could not read file: '+err.message}});
+function addUp(){const p=PEND;if(!p)return;const sh=+$('upSh').value,px=+$('upPx').value;if(!(sh>0)||!(px>0)){$('upMsg').textContent='Enter share count (crore) and price before adding.';return}
+ const nm=$('upName').value.trim()||p.name;let key=nm.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8)||'CO';while(D[key])key+='X';
+ const n=FY.length,d={};F.forEach(f=>{const a=p.d[f].slice(-5);while(a.length<n)a.unshift(a[0]);d[f]=a.slice(-n)});
+ D[key]={name:nm,sec:$('upSec').value,sh,px,pxd:'Screener export ('+p.lbl[4]+'), user-entered',d,up:true,lbl:p.lbl};
+ CO.push(key);PX[key]=px;
+ MAP.forEach(m=>{if(m[2]==='direct')FY.slice(-5).forEach(y=>VER[key+'|'+y+'|'+m[0]]='SCR')});
+ QUAL[key]=[['Annual-report review','N','Uploaded from Screener: exceptional items, auditor remarks, related-party and contingent-liability notes not yet reviewed.','—']];
+ if(!SRC.find(s=>s[0]==='SCR'))SRC.push(['SCR','Screener.in Excel export (user upload)','https://www.screener.in','Direct-mapped P&L, balance-sheet and cash-flow lines for uploaded companies; derived/estimated fields flagged unverified']);
+ PEND=null;$('upPrev').innerHTML='';$('upFile').value='';$('upMsg').textContent=nm+' added. Pick it in the Company selector to see every tab.';initSel();$('fCo').value=key;all()}
+function rUpload(){const ups=CO.filter(c=>D[c].up);
+ $('upList').innerHTML=ups.length?`<table class="stack"><thead><tr><th>Company</th><th>Sector</th><th>Screener periods</th><th class="n">WIQS</th><th>Category</th><th></th></tr></thead><tbody>${ups.map(c=>`<tr><td>${D[c].name.replace(/</g,'&lt;')}</td><td>${D[c].sec}</td><td class="note">${D[c].lbl.join(', ').replace(/</g,'&lt;')}</td><td class="n">${C[c].w.tot.toFixed(1)}</td><td>${C[c].w.cat}</td><td><button data-rm="${c}">Remove</button></td></tr>`).join('')}</tbody></table>`:'<p class="note">None yet.</p>';
+ document.querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click',()=>{const c=b.dataset.rm;CO.splice(CO.indexOf(c),1);delete D[c];delete PX[c];Object.keys(VER).forEach(k=>{if(k.startsWith(c+'|'))delete VER[k]});initSel();all()}));
+ $('upMap').innerHTML=`<table class="stack"><thead><tr><th>Dashboard field</th><th>Screener source</th><th>Status</th></tr></thead><tbody>${MAP.map(m=>`<tr><td>${FN[m[0]]}</td><td>${m[1]}</td><td>${pill(m[2]==='direct'?'G':m[2]==='derived'?'A':'R')} ${m[2]}</td></tr>`).join('')}</tbody></table>`}
+function all(){compute();show()}
+['fSec','fFy','fRisk','cmpA','cmpB','pSel','dW','dT','dGF','dGI','dGP','dGO','dB','upInc'].forEach(id=>$(id).addEventListener('change',all));
+$('fCo').addEventListener('change',()=>{$('fCo').dataset.touched='1';all()});
+$('cap').addEventListener('input',show);
+$('reset').addEventListener('click',()=>{$('fSec').value='';$('fRisk').value='';$('fCo').value=CO[0];$('fCo').dataset.touched='0';$('fFy').value=NY()-1;$('cap').value=5000000;W={...W0};$('dW').value=11.5;$('dT').value=5;$('dGF').value=9;$('dGI').value=7;$('dGP').value=9;$('dB').value=15;CO.forEach(c=>PX[c]=D[c].px);all()});
+window.addEventListener('hashchange',show);
+initSel();all();
+$('loadnote').textContent=typeof Chart==='undefined'?'Charts could not load (Chart.js CDN blocked); all tables and calculations still work.':'';
+}
+</script>
+</body>
+</html>
